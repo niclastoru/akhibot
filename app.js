@@ -33,14 +33,15 @@ addEventListener('scroll', () => $('navbar').classList.toggle('scrolled', scroll
 
 // ===================== LOGIN =====================
 const me = fetch('/api/auth/me').then(r => r.json()).catch(() => ({ loggedIn: false }));
-const loginUrl = () => `/api/auth/login?returnTo=${encodeURIComponent('/dashboard.html')}`;
+const loginUrl = (page = '/dashboard.html') => `/api/auth/login?returnTo=${encodeURIComponent(page)}`;
 
 me.then(({ loggedIn, user }) => {
     const box = $('authContainer');
-    if (!loggedIn) return box.append(h('a', { class: 'auth-btn', href: loginUrl() }, 'Login', h('span', { class: 'long' }, 'with Discord')));
+    if (!loggedIn) return box.append(h('a', { class: 'auth-btn', href: loginUrl(location.pathname.startsWith('/builder') ? '/builder.html' : undefined) }, 'Login', h('span', { class: 'long' }, 'with Discord')));
     const menu = h('div', { class: 'user-menu-dropdown' },
         h('div', { class: 'user-menu-header' }, h('div', { class: 'user-menu-header-name' }, user.name), h('div', { class: 'user-menu-header-id' }, `@${user.username}`)),
         h('a', { class: 'user-menu-item', href: 'dashboard.html' }, '⚙️ Dashboard'),
+        h('a', { class: 'user-menu-item', href: 'builder.html' }, '🎨 Message builder'),
         h('button', {
             class: 'user-menu-item danger', type: 'button', onclick: async () => {
                 await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});

@@ -285,6 +285,8 @@
                 return showError(root, error, go);
             }
         }
+        const own = sections.find(s => s.id === section)?.page; // Bereich mit eigener Seite
+        if (/^[a-z]+$/.test(own || '')) return location.replace(`${own}.html#${guild}`);
         return sections.some(s => s.id === section) ? showSection(section) : showOverview();
     }
     addEventListener('hashchange', go);
