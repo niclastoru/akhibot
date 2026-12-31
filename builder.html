@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050508">
+    <meta name="description" content="Build Discord embeds and containers with a live preview and send them to your server.">
+    <title>Message Builder – Akhi Bot</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🤖%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="mesh" aria-hidden="true">
+        <div class="mesh-blob blob-1"></div>
+        <div class="mesh-blob blob-2"></div>
+        <div class="mesh-blob blob-3"></div>
+    </div>
+    <div class="noise" aria-hidden="true"></div>
+
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="logo">akhi bot</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+        <div class="nav-links" id="navLinks">
+            <a href="index.html">Home</a>
+            <a href="commands.html">Commands</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="builder.html" class="active">Builder</a>
+            <a href="info.html">Status</a>
+            <a href="https://discord.com/oauth2/authorize?client_id=1488199377510989894&permissions=8&scope=bot" class="nav-btn">Add to Discord</a>
+        </div>
+        <div class="auth-container" id="authContainer"></div>
+    </nav>
+
+    <main class="page">
+        <header class="page-head">
+            <span class="sec-label">Builder</span>
+            <h1>Message builder</h1>
+            <p>Build embeds and containers, see them live and send them to your server.</p>
+        </header>
+        <div class="toolbar">
+            <div class="tabs" id="tabs">
+                <button type="button" data-type="embed">Embed</button>
+                <button type="button" data-type="ce">Container</button>
+            </div>
+            <select class="input" id="template" aria-label="Templates">
+                <option value="">Templates</option>
+                <option>Welcome</option>
+                <option>Rules</option>
+                <option>Announcement</option>
+                <option value="empty">Start empty</option>
+            </select>
+            <button class="btn btn-secondary btn-small" id="import" type="button">Paste code</button>
+            <button class="btn btn-secondary btn-small" id="copy" type="button">Copy command</button>
+        </div>
+        <div class="builder">
+            <div class="builder-form">
+                <div class="field">
+                    <span class="field-label">Placeholders <span class="field-hint">Tap into a text, then on a placeholder. Akhi replaces it when sending.</span></span>
+                    <div class="var-chips" id="variables"></div>
+                </div>
+                <div class="builder-form" id="form"></div>
+            </div>
+            <aside class="builder-side">
+                <div class="field">
+                    <div class="preview-head"><span>Preview</span><span id="counter"></span></div>
+                    <div class="dc">
+                        <div class="dc-avatar" aria-hidden="true">🤖</div>
+                        <div class="dc-body">
+                            <div class="dc-name">Akhi <span>APP</span></div>
+                            <div id="preview"></div>
+                        </div>
+                    </div>
+                    <div class="note warn" id="note" role="status" hidden></div>
+                </div>
+                <div class="field send-box" id="sendBox"></div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <a href="index.html" class="logo logo-small">akhi bot</a>
+            <div class="footer-links">
+                <a href="commands.html">Commands</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="builder.html">Builder</a>
+                <a href="info.html">Status</a>
+                <a href="privacy.html">Privacy</a>
+                <a href="terms.html">Terms</a>
+            </div>
+            <div class="footer-copyright">© 2026 Akhi Bot. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" aria-live="polite" role="status"></div>
+    <script src="app.js" defer></script>
+    <script src="builder.js" defer></script>
+</body>
+</html>
