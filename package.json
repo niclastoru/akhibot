@@ -1,0 +1,6 @@
+{
+  "name": "akhibot-website",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
