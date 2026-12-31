@@ -1,5 +1,29 @@
-// Effekte der Startseite: Fortschrittsbalken, Mauszeiger, Lichtkegel und Neigung
+// Startseite: Video und Effekte (Fortschrittsbalken, Mauszeiger, Lichtkegel, Neigung)
 'use strict';
+(() => {
+    const [box, video, button] = ['videoBox', 'promo', 'videoPlay'].map($);
+    const show = playing => {
+        box.classList.toggle('playing', playing);
+        video.controls = playing;
+    };
+    button.addEventListener('click', async () => {
+        if (matchMedia('(max-width: 600px)').matches) video.src = 'video/akhi-phone.mp4';
+        show(true);
+        video.focus();
+        try {
+            await video.play();
+        } catch (error) {
+            if (error.name === 'AbortError') return;
+            show(false);
+            toast('The video could not be played. Please try again.');
+        }
+    });
+    video.addEventListener('ended', () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        show(false);
+    });
+})();
+
 (() => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches && !calm;

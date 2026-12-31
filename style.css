@@ -1474,3 +1474,18 @@ a.hero-bubble { text-decoration: none; color: inherit; }
     #numbers .status-card strong { font-size: 1.25rem; }
     .profile { flex-direction: column; align-items: stretch; } .profile-avatar { width: 88px; height: 88px; }
 }
+
+/* ========== VIDEO AUF DER STARTSEITE ========== */
+.video-sec { padding-bottom: 5rem; }
+.video-sec .sec-head { margin-bottom: 2.2rem; }
+.video-box { position: relative; max-width: 1040px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 26px; overflow: hidden; border: 1px solid var(--border); background: #1E0A45 url("video/akhi.jpg") center / cover; box-shadow: 0 0 90px rgba(124,58,237,0.3), 0 30px 80px rgba(0,0,0,0.6); }
+.video-box video { width: 100%; height: 100%; display: block; visibility: hidden; background: #000; }
+.video-box.playing video { visibility: visible; }
+.video-play { position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; background: rgba(5,5,8,0.08); transition: background 0.3s ease; }
+.video-play:hover { background: transparent; }
+.video-play:focus-visible { outline: 3px solid var(--cyan); outline-offset: -6px; }
+.video-play span { width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--btn); border: 2px solid rgba(255,255,255,0.75); box-shadow: 0 0 50px rgba(124,58,237,0.8); transition: transform 0.25s ease; }
+.video-play:hover span { transform: scale(1.1); }
+.video-play svg { width: 44px; height: 44px; fill: #fff; margin-left: 4px; }
+.video-box.playing .video-play { display: none; }
+@media (max-width: 600px) { .video-box { aspect-ratio: 9 / 16; max-width: 340px; background-image: url("video/akhi-phone.jpg"); } }

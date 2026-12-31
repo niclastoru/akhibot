@@ -139,6 +139,19 @@
         </div>
     </section>
 
+    <!-- Hochkant auf dem Handy, sonst quer (home.js). Geladen wird das Video erst beim Tippen auf Play. -->
+    <section class="sec video-sec" id="video">
+        <div class="sec-head center reveal">
+            <span class="sec-label">Video</span>
+            <h2>See Akhi in action.</h2>
+            <p>38 seconds. Sound on. 🔊</p>
+        </div>
+        <div class="video-box reveal r-scale" id="videoBox">
+            <video id="promo" src="video/akhi.mp4" preload="none" playsinline aria-label="Akhi promo video"></video>
+            <button class="video-play" id="videoPlay" type="button" aria-label="Play video"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
+        </div>
+    </section>
+
     <section class="stats-band">
         <div class="stats-band-inner">
             <div class="band-stat reveal"><span class="num" data-live="commands">280</span><span class="lbl">Commands ready</span></div>
