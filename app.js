@@ -67,8 +67,11 @@ function setLive(name, value) {
 if (document.querySelector('[data-live="servers"]')) {
     fetch('/api/status').then(r => r.json()).catch(() => ({ online: false })).then(s => {
         if (s.online) {
-            setLive('servers', s.servers);
-            setLive('users', s.users);
+            if (s.servers) {
+                setLive('servers', s.servers);
+                setLive('users', s.users);
+                for (const el of document.querySelectorAll('[data-size]')) el.hidden = el.dataset.size === 'small';
+            }
             setLive('commands', s.commands);
             setLive('ping', `${s.ping} ms`);
         }
