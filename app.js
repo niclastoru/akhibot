@@ -33,13 +33,31 @@ addEventListener('scroll', () => $('navbar').classList.toggle('scrolled', scroll
 
 // ===================== LOGIN =====================
 const me = fetch('/api/auth/me').then(r => r.json()).catch(() => ({ loggedIn: false }));
-const loginUrl = (page = '/dashboard.html') => `/api/auth/login?returnTo=${encodeURIComponent(page)}`;
+// Nach dem Login zurück auf diese Seite, von den normalen Seiten aus ins Dashboard
+const OWN_LOGIN = /^\/(builder|profile|stats)(\.html)?$/;
+const loginUrl = () => `/api/auth/login?returnTo=${encodeURIComponent(OWN_LOGIN.test(location.pathname) ? location.pathname : '/dashboard.html')}`;
+
+// Anfrage an die eigene Webseite. Mit values wird gespeichert. Fehler haben einen Text für Nutzer.
+// eslint-disable-next-line no-unused-vars -- wird in den anderen Dateien benutzt
+async function api(url, values) {
+    let response;
+    let data;
+    try {
+        response = await fetch(url, values && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ values }) });
+        data = await response.json();
+    } catch {
+        throw new Error('No connection. Please try again.');
+    }
+    if (response.ok) return data;
+    throw Object.assign(new Error(data.error || 'Something went wrong.'), { relogin: data.relogin });
+}
 
 me.then(({ loggedIn, user }) => {
     const box = $('authContainer');
-    if (!loggedIn) return box.append(h('a', { class: 'auth-btn', href: loginUrl(location.pathname.startsWith('/builder') ? '/builder.html' : undefined) }, 'Login', h('span', { class: 'long' }, 'with Discord')));
+    if (!loggedIn) return box.append(h('a', { class: 'auth-btn', href: loginUrl() }, 'Login', h('span', { class: 'long' }, 'with Discord')));
     const menu = h('div', { class: 'user-menu-dropdown' },
         h('div', { class: 'user-menu-header' }, h('div', { class: 'user-menu-header-name' }, user.name), h('div', { class: 'user-menu-header-id' }, `@${user.username}`)),
+        h('a', { class: 'user-menu-item', href: 'profile.html' }, '👤 My profile'),
         h('a', { class: 'user-menu-item', href: 'dashboard.html' }, '⚙️ Dashboard'),
         h('a', { class: 'user-menu-item', href: 'builder.html' }, '🎨 Message builder'),
         h('button', {
