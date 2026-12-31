@@ -11,18 +11,6 @@
 
     if (!(await me).loggedIn) return root.replaceChildren(loginBox());
 
-    async function api(url, values) {
-        let response;
-        let data;
-        try {
-            response = await fetch(url, values && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ values }) });
-            data = await response.json();
-        } catch {
-            throw new Error('No connection. Please try again.');
-        }
-        if (response.ok) return data;
-        throw Object.assign(new Error(data.error || 'Something went wrong.'), { relogin: data.relogin });
-    }
     const url = (guild, section, action) => `/api/dashboard?${new URLSearchParams({ guild, ...(section && { section }), ...(action && { action }) })}`;
     const showError = (target, error, retry) => target.replaceChildren(error.relogin ? loginBox()
         : box('😕', 'That did not work', error.message, h('button', { class: 'btn btn-primary', type: 'button', onclick: retry }, 'Try again')));
@@ -142,7 +130,7 @@
     const empty = fields => Object.fromEntries(fields.map(f => [f.key, EMPTY[f.type] ? EMPTY[f.type](f) : []]));
     const control = (field, values) => CONTROLS[field.type](field, () => values[field.key], value => { values[field.key] = value; changed(); });
     const label = field => h('span', { class: 'field-label' }, field.label, field.hint && h('span', { class: 'field-hint' }, field.hint));
-    const small = (field, values) => h('div', { class: field.long || ['words', 'roles', 'channels'].includes(field.type) ? 'wide' : '' }, label(field), control(field, values));
+    const small = (field, values) => h('div', { class: field.long || ['words', 'roles', 'channels', 'multi'].includes(field.type) ? 'wide' : '' }, label(field), control(field, values));
     function fieldCard(field, values) {
         if (!CONTROLS[field.type]) return null; // der Bot ist neuer als die Seite
         if (field.type === 'toggle') return h('div', { class: 'field' }, h('div', { class: 'field-row' }, label(field), control(field, values)));
@@ -156,14 +144,15 @@
     async function showServers() {
         root.replaceChildren(spinner('Loading your servers…'));
         try {
-            const { guilds } = await api('/api/auth/guilds');
+            // Server, auf denen man nur Mitglied ist, gehören zur Profil-Seite
+            const guilds = (await api('/api/auth/guilds')).guilds.filter(g => g.manage || !g.hasBot);
             const card = g => h('a', { class: `guild-card${g.hasBot ? '' : ' off'}`, href: g.hasBot ? `#${g.id}` : `${INVITE}&guild_id=${g.id}&disable_guild_select=true` }, icon(g),
                 h('div', { class: 'guild-text' }, h('strong', {}, g.name), h('span', {}, g.hasBot ? `${g.members?.toLocaleString('en')} members` : '+ Add Akhi')));
             const [ready, others] = [guilds.filter(g => g.hasBot), guilds.filter(g => !g.hasBot)];
-            root.replaceChildren(h('h1', { class: 'dash-title' }, 'Your servers'), h('p', { class: 'dash-sub' }, 'Choose the server you want to set up. You see servers where you are an administrator.'),
+            root.replaceChildren(h('h1', { class: 'dash-title' }, 'Your servers'), h('p', { class: 'dash-sub' }, 'Choose the server you want to set up. You see servers where you are an administrator or your role has access.'),
                 ready.length ? h('div', { class: 'guild-grid' }, ready.map(card)) : '',
                 others.length ? h('h2', { class: 'group-title' }, 'Akhi is not here yet') : '', others.length ? h('div', { class: 'guild-grid' }, others.map(card)) : '',
-                guilds.length ? '' : box('🤷', 'No servers', 'You are not an administrator on any server.', link('Back', '/')));
+                guilds.length ? '' : box('🤷', 'No servers', 'You do not manage any server yet.', link('Back', '/')));
         } catch (error) {
             showError(root, error, showServers);
         }

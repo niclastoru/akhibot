@@ -1,0 +1,62 @@
+[
+    {
+        "date": "2026-12-31",
+        "title": "Statistics, profiles and team access",
+        "new": [
+            "Statistics: see messages, voice time, new members and your most active channels as charts.",
+            "Your profile: log in and see your level, rank, coins, invites and activity on every server with Akhi.",
+            "Dashboard access: let your team open parts of the dashboard without Administrator.",
+            "This page, so you always know what is new."
+        ]
+    },
+    {
+        "date": "2026-12-31",
+        "title": "Message builder",
+        "new": [
+            "Build embeds and containers in your browser with a live preview.",
+            "Send them to a channel, use them as welcome message or change an old message of Akhi."
+        ]
+    },
+    {
+        "date": "2026-12-31",
+        "title": "New website and dashboard",
+        "new": [
+            "Set up Akhi in your browser: anti-nuke, welcome, tickets, leveling and much more.",
+            "The command list comes straight from the bot and is always up to date.",
+            "The status page shows live if Akhi is online."
+        ],
+        "better": ["New design for all pages, also on phones and tablets."],
+        "fixed": ["The login is safer."]
+    },
+    {
+        "date": "2026-12-31",
+        "title": "Invites, image permissions and setup",
+        "new": [
+            "Invite tracker: see who invited whom and give coins or roles as reward.",
+            "Image permissions: members earn the right to send pictures.",
+            "Set up Akhi in Discord with the setup command."
+        ]
+    },
+    {
+        "date": "2026-12-30",
+        "title": "Tools for your team",
+        "new": [
+            "AutoMod, automatic punishments for warnings, temporary bans and lockdown.",
+            "Modmail, ban appeals, server backups and mod roles with a daily limit.",
+            "Profile cards, quote pictures and friend matching.",
+            "Economy with bank, shop, fishing, hunting and stealing."
+        ],
+        "better": ["Anti-Raid now also stops spam, mass pings and new accounts."]
+    },
+    {
+        "date": "2026-12-29",
+        "title": "Music, casino and stronger protection",
+        "new": [
+            "Casino games, verification and numbered moderation cases.",
+            "Radio, charts and lyrics.",
+            "Profile cards for TikTok, Snapchat and Roblox."
+        ],
+        "better": ["Anti-Nuke has its own limit and punishment for every protection."],
+        "fixed": ["Very short giveaways work again."]
+    }
+]

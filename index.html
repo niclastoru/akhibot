@@ -63,13 +63,13 @@
         </div>
         <!-- 3D Mockup Stage -->
         <div class="hero-mockup-stage" id="mockupStage">
-            <div class="hero-bubble" role="status" aria-live="polite">
+            <a class="hero-bubble" href="updates.html">
                 <span class="bubble-icon">🚀</span>
-                <div class="bubble-text">
-                    <strong>New Dashboard</strong>
-                    <span class="bubble-sub"><span class="bubble-dot"></span> Live now</span>
-                </div>
-            </div>
+                <span class="bubble-text">
+                    <strong>Statistics &amp; profiles</strong>
+                    <span class="bubble-sub"><span class="bubble-dot"></span> See what is new</span>
+                </span>
+            </a>
 
             <div class="hero-mockup-inner" id="mockupInner">
                 <div class="discord-mockup">
@@ -146,7 +146,7 @@
             <!-- Server und Mitglieder erscheinen von selbst ab 100 Servern (Zahl in api/status.js), bis dahin die zwei darunter -->
             <div class="band-stat reveal d-2" data-size="big" hidden><span class="num" data-live="servers">–</span><span class="lbl">Servers</span></div>
             <div class="band-stat reveal d-3" data-size="big" hidden><span class="num" data-live="users">–</span><span class="lbl">Members</span></div>
-            <div class="band-stat reveal d-2" data-size="small"><span class="num">24</span><span class="lbl">Dashboard areas</span></div>
+            <div class="band-stat reveal d-2" data-size="small"><span class="num">26</span><span class="lbl">Dashboard areas</span></div>
             <div class="band-stat reveal d-3" data-size="small"><span class="num">Free</span><span class="lbl">To use</span></div>
         </div>
     </section>
@@ -198,6 +198,14 @@
                     <p>Design beautiful messages with a live preview and send them with one click.</p>
                 </div>
                 <a href="builder.html" class="btn btn-secondary btn-small">Builder →</a>
+            </div>
+            <div class="bento-card bento-card--wide bento-extra reveal" style="--bento-accent: #F472B6;">
+                <span class="b-icon">👤</span>
+                <div class="b-content">
+                    <h3>Your own profile</h3>
+                    <p>See your level, rank, coins and activity on every server with Akhi.</p>
+                </div>
+                <a href="profile.html" class="btn btn-secondary btn-small">My profile →</a>
             </div>
         </div>
     </section>
@@ -260,7 +268,7 @@
             </details>
             <details class="faq-item reveal">
                 <summary>How do I set Akhi up?</summary>
-                <div class="faq-body">Open the <a href="dashboard.html">dashboard</a>, log in with Discord and choose your server. You need Administrator there. If you prefer Discord, use <strong>!setup</strong>.</div>
+                <div class="faq-body">Open the <a href="dashboard.html">dashboard</a>, log in with Discord and choose your server. You need Administrator there, or a role with dashboard access. If you prefer Discord, use <strong>!setup</strong>.</div>
             </details>
             <details class="faq-item reveal">
                 <summary>Can I change the prefix?</summary>
@@ -293,6 +301,7 @@
                 <a href="dashboard.html">Dashboard</a>
                 <a href="builder.html">Builder</a>
                 <a href="info.html">Status</a>
+                <a href="updates.html">Updates</a>
                 <a href="privacy.html">Privacy</a>
                 <a href="terms.html">Terms</a>
             </div>

@@ -367,14 +367,8 @@
     // ===================== SENDEN =====================
     let server = null;
     render();
-    if (!user) return sendBox.append(h('p', { class: 'dash-sub' }, 'Log in to send the message directly to your server. Your text stays here.'), h('a', { class: 'btn btn-primary btn-small', href: loginUrl('/builder.html') }, 'Login with Discord'));
+    if (!user) return sendBox.append(h('p', { class: 'dash-sub' }, 'Log in to send the message directly to your server. Your text stays here.'), h('a', { class: 'btn btn-primary btn-small', href: loginUrl() }, 'Login with Discord'));
 
-    async function api(url, values) {
-        const response = await fetch(url, values && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ values }) }).catch(() => null);
-        const data = await response?.json().catch(() => null);
-        if (response?.ok && data) return data;
-        throw new Error(data?.error || 'No connection. Please try again.');
-    }
     const url = (guild, action) => `/api/dashboard?${new URLSearchParams({ guild, ...(action !== undefined && { section: 'builder' }), ...(action && { action }) })}`;
     const select = (name, options, empty) => h('select', { class: 'input', 'aria-label': name }, empty && h('option', { value: '' }, empty), options);
     const row = (name, el, hint) => h('label', { class: 'send-row' }, label(name, hint), el);
@@ -469,7 +463,7 @@
     guild.addEventListener('change', chooseServer);
     drawMode();
     try {
-        const list = (await api('/api/auth/guilds')).guilds.filter(g => g.hasBot);
+        const list = (await api('/api/auth/guilds')).guilds.filter(g => g.hasBot && g.manage);
         guild.replaceChildren(h('option', { value: '' }, list.length ? 'Choose a server…' : 'Akhi is not on your servers yet'), ...list.map(g => h('option', { value: g.id }, g.name)));
         const wanted = location.hash.slice(1);
         if (list.some(g => g.id === wanted)) guild.value = wanted;
