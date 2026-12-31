@@ -142,8 +142,11 @@
         <div class="stats-band-inner">
             <div class="band-stat reveal"><span class="num" data-live="commands">280</span><span class="lbl">Commands ready</span></div>
             <div class="band-stat reveal d-1"><span class="num" data-live="categories">22</span><span class="lbl">Categories</span></div>
-            <div class="band-stat reveal d-2"><span class="num" data-live="servers">–</span><span class="lbl">Servers</span></div>
-            <div class="band-stat reveal d-3"><span class="num" data-live="users">–</span><span class="lbl">Members</span></div>
+            <!-- Server und Mitglieder erscheinen von selbst ab 100 Servern (Zahl in api/status.js), bis dahin die zwei darunter -->
+            <div class="band-stat reveal d-2" data-size="big" hidden><span class="num" data-live="servers">–</span><span class="lbl">Servers</span></div>
+            <div class="band-stat reveal d-3" data-size="big" hidden><span class="num" data-live="users">–</span><span class="lbl">Members</span></div>
+            <div class="band-stat reveal d-2" data-size="small"><span class="num">23</span><span class="lbl">Dashboard areas</span></div>
+            <div class="band-stat reveal d-3" data-size="small"><span class="num">Free</span><span class="lbl">To use</span></div>
         </div>
     </section>
 

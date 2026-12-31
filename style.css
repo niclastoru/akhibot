@@ -1170,6 +1170,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 @media (max-width: 480px) { .auth-btn .long { display: none; } }
 .dm-content { text-align: left; }
 @media (max-width: 1100px) { .hero-mockup-stage { margin-top: 5rem !important; } }
+[hidden] { display: none !important; }
 .logo-small { font-size: 1.2rem; }
 .btn-small { padding: 0.7rem 1.5rem; font-size: 0.88rem; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
