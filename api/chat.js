@@ -1,269 +1,76 @@
-// api/chat.js
-// Vercel Serverless Function – Proxy für KI-Chat mit Rate Limiting
+// KI-Chat der Webseite, mit Limit pro Besucher
+import { askBot } from './_lib/bot.js';
 
-export const config = {
-    runtime: 'nodejs',
-    maxDuration: 30
-};
+export const config = { maxDuration: 30 };
 
-// ========== IN-MEMORY RATE LIMIT STORAGE ==========
-const rateLimitStore = new Map();
+const LIMIT = 10;
+const WINDOW = 60000;
+const BLOCK = 5 * 60000;
+const visitors = new Map(); // IP -> { count, since, blocked }
 
-const RATE_LIMIT = {
-    maxRequests: 10,
-    windowMs: 60 * 1000,
-    blockDurationMs: 5 * 60 * 1000
-};
-
-function getClientIP(req) {
-    const forwarded = req.headers['x-forwarded-for'];
-    if (forwarded) {
-        return String(forwarded).split(',')[0].trim();
-    }
-    return req.headers['x-real-ip'] ||
-           (req.socket && req.socket.remoteAddress) ||
-           'unknown';
+function tooFast(req) {
+    const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
+    const now = Date.now();
+    for (const [key, v] of visitors) if (now - v.since > WINDOW && v.blocked < now) visitors.delete(key);
+    const visitor = visitors.get(ip) || { count: 0, since: now, blocked: 0 };
+    visitors.set(ip, visitor);
+    if (visitor.blocked > now) return true;
+    if (++visitor.count > LIMIT) visitor.blocked = now + BLOCK;
+    return visitor.blocked > now;
 }
 
-function checkRateLimit(ip) {
-    const now = Date.now();
-    const record = rateLimitStore.get(ip);
+// nur Befehle mitschicken, die zur Frage passen
+async function knowledge(question) {
+    const { status, data } = await askBot('/api/commands', { timeout: 3000 });
+    if (status !== 200) return 'Akhi is not answering right now, so say that the live status is on the status page.';
+    const words = question.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
+    const all = data.categories.flatMap(c => c.commands.map(cmd => ({ ...cmd, category: c.name })));
+    const score = c => words.reduce((sum, w) => {
+        if ([c.name, ...c.aliases].includes(w)) return sum + 10;
+        if (c.name.includes(w) || c.category.toLowerCase() === w) return sum + 4;
+        return sum + (c.description.toLowerCase().includes(w) ? 1 : 0);
+    }, 0);
+    const match = all.map(c => ({ ...c, score: score(c) })).filter(c => c.score).sort((a, b) => b.score - a.score).slice(0, 25);
+    return `Akhi is online with ${data.total} commands in these categories: ${data.categories.map(c => `${c.name} (${c.commands.length})`).join(', ')}.\n` +
+        (match.length ? `Commands that may fit the question:\n${match.map(c => `!${c.name} - ${c.description}`).join('\n')}` : '');
+}
 
-    if (!record) {
-        rateLimitStore.set(ip, {
-            count: 1,
-            firstRequest: now,
-            blockedUntil: 0
+const RULES = `You are the friendly assistant on the website of Akhi, a Discord bot (akhibot.com).
+- The default prefix is "!" and every server can change it. There are no slash commands yet.
+- Everything can be set up in the browser on the dashboard page (log in with Discord), or in Discord with !setup.
+- Akhi is free to use. Owner and developer: Barış Al Kurdi.
+- Answer in the language of the user, short (max 3 sentences unless asked for details) and casual.
+- Never invent commands or features. If you do not know something, point to the commands page or the support server discord.gg/akhibot.
+- Politely steer other topics back to Akhi.`;
+
+async function ask(messages) {
+    const groq = process.env.GROQ_API_KEY;
+    const endpoint = groq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
+    for (const model of groq ? ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'] : ['gpt-4o-mini']) {
+        const response = await fetch(endpoint, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groq || process.env.OPENAI_API_KEY}` },
+            body: JSON.stringify({ model, messages, max_tokens: 600, temperature: 0.6 }), signal: AbortSignal.timeout(12000)
         });
-        return { allowed: true, remaining: RATE_LIMIT.maxRequests - 1 };
+        const reply = response.ok && (await response.json()).choices?.[0]?.message?.content?.trim();
+        if (reply) return reply;
+        if (!response.ok) console.error('KI:', response.status, (await response.text()).slice(0, 300));
     }
-
-    if (record.blockedUntil > now) {
-        return {
-            allowed: false,
-            blocked: true,
-            retryAfter: Math.ceil((record.blockedUntil - now) / 1000)
-        };
-    }
-
-    if (now - record.firstRequest > RATE_LIMIT.windowMs) {
-        record.count = 1;
-        record.firstRequest = now;
-        record.blockedUntil = 0;
-        rateLimitStore.set(ip, record);
-        return { allowed: true, remaining: RATE_LIMIT.maxRequests - 1 };
-    }
-
-    record.count++;
-
-    if (record.count > RATE_LIMIT.maxRequests) {
-        record.blockedUntil = now + RATE_LIMIT.blockDurationMs;
-        rateLimitStore.set(ip, record);
-        return {
-            allowed: false,
-            blocked: true,
-            retryAfter: Math.ceil(RATE_LIMIT.blockDurationMs / 1000)
-        };
-    }
-
-    rateLimitStore.set(ip, record);
-    return { allowed: true, remaining: RATE_LIMIT.maxRequests - record.count };
+    return null;
 }
-
-setInterval(() => {
-    const now = Date.now();
-    const maxAge = RATE_LIMIT.windowMs * 2;
-    for (const [ip, record] of rateLimitStore.entries()) {
-        if (now - record.firstRequest > maxAge && record.blockedUntil < now) {
-            rateLimitStore.delete(ip);
-        }
-    }
-}, 5 * 60 * 1000);
-
 
 export default async function handler(req, res) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-    if (req.method === 'OPTIONS') {
-        return res.status(200).end();
-    }
-
-    if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Method not allowed' });
-    }
-
-    const clientIP = getClientIP(req);
-    const rateCheck = checkRateLimit(clientIP);
-
-    if (!rateCheck.allowed) {
-        console.warn('Rate limit hit for IP:', clientIP);
-        return res.status(429).json({
-            error: 'Too many requests',
-            message: 'You have sent too many messages. Please wait a few minutes.',
-            retryAfter: rateCheck.retryAfter,
-            fallback: true
-        });
-    }
-
-    res.setHeader('X-RateLimit-Remaining', String(rateCheck.remaining || 0));
-
-    let body = req.body;
-
-    if (typeof body === 'string') {
-        try { body = JSON.parse(body); } catch (e) { body = {}; }
-    }
-
-    if (!body || typeof body !== 'object' || Object.keys(body).length === 0) {
-        body = await new Promise(function (resolve) {
-            let data = '';
-            req.on('data', function (chunk) { data += chunk; });
-            req.on('end', function () {
-                try { resolve(JSON.parse(data)); } catch (e) { resolve({}); }
-            });
-            req.on('error', function () { resolve({}); });
-        });
-    }
-
-    const message = body && body.message;
-    const history = body && body.history;
-
-    if (!message || typeof message !== 'string') {
-        return res.status(400).json({ error: 'Message required' });
-    }
-
-    if (message.length > 500) {
-        return res.status(400).json({ error: 'Message too long (max 500 chars)' });
-    }
-
-    const apiKey = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
-
-    if (!apiKey) {
-        console.error('No API key found in environment variables');
-        return res.status(500).json({
-            error: 'AI service not configured',
-            fallback: true
-        });
-    }
-
-    const systemPrompt = 'You are Akhi Bot, a friendly and helpful Discord bot assistant for the website akhibot.com.\n\n' +
-        'About Akhi Bot:\n' +
-        '- 180+ commands across 17 categories\n' +
-        '- Features: Moderation, Leveling, Music, Economy, Games, VoiceMaster, Giveaways, Logging, Booster roles, Team management\n' +
-        '- Owner and Developer: Baris Al Kurdi\n' +
-        '- Currently UNDER MAINTENANCE - the bot is temporarily unavailable due to technical issues but will come back soon, better and more stable than ever\n' +
-        '- Free to use, with optional Premium tier\n\n' +
-        'Your job:\n' +
-        '- Answer questions about Akhi Bot clearly and friendly\n' +
-        '- If asked about commands, list the relevant ones\n' +
-        '- If asked something unrelated, politely redirect to Akhi Bot topics\n' +
-        '- Keep responses SHORT (max 3 sentences unless asked for details)\n' +
-        '- Use a casual, friendly tone - like a Discord bot would\n' +
-        '- If asked about the bot being offline, mention it is under maintenance and coming back soon\n' +
-        '- Never make up features that do not exist\n' +
-        '- You can use emojis occasionally';
-
-    const messages = [{ role: 'system', content: systemPrompt }];
-
-    if (Array.isArray(history)) {
-        history.slice(-6).forEach(function (item) {
-            if (item && item.role && item.content && typeof item.content === 'string') {
-                messages.push({
-                    role: item.role === 'user' ? 'user' : 'assistant',
-                    content: item.content.slice(0, 500)
-                });
-            }
-        });
-    }
-
-    messages.push({ role: 'user', content: message });
-
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Not allowed.' });
+    if (tooFast(req)) return res.status(429).json({ error: 'You are writing too fast. Please wait a few minutes.' });
+    const { message, history } = req.body || {};
+    if (typeof message !== 'string' || !message.trim() || message.length > 500) return res.status(400).json({ error: 'Please write a message with up to 500 characters.' });
+    if (!process.env.GROQ_API_KEY && !process.env.OPENAI_API_KEY) return res.status(503).json({ error: 'The assistant is not available right now.' });
     try {
-        const useGroq = !!process.env.GROQ_API_KEY;
-        const endpoint = useGroq
-            ? 'https://api.groq.com/openai/v1/chat/completions'
-            : 'https://api.openai.com/v1/chat/completions';
-
-        const model = useGroq ? 'openai/gpt-oss-120b' : 'gpt-4o-mini';
-
-        const aiRes = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + apiKey
-            },
-            body: JSON.stringify({
-                model: model,
-                messages: messages,
-                max_tokens: 250,
-                temperature: 0.7
-            })
-        });
-
-        if (!aiRes.ok) {
-            const errText = await aiRes.text();
-            console.error('AI API error:', aiRes.status, errText);
-
-            if (aiRes.status === 404 && useGroq) {
-                console.log('Trying fallback model: openai/gpt-oss-20b');
-
-                const fallbackRes = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + apiKey
-                    },
-                    body: JSON.stringify({
-                        model: 'openai/gpt-oss-20b',
-                        messages: messages,
-                        max_tokens: 250,
-                        temperature: 0.7
-                    })
-                });
-
-                if (fallbackRes.ok) {
-                    const fallbackData = await fallbackRes.json();
-                    const fallbackReply = fallbackData && fallbackData.choices && fallbackData.choices[0] &&
-                                          fallbackData.choices[0].message && fallbackData.choices[0].message.content
-                                          ? String(fallbackData.choices[0].message.content).trim()
-                                          : null;
-
-                    if (fallbackReply) {
-                        return res.status(200).json({ reply: fallbackReply });
-                    }
-                }
-            }
-
-            return res.status(500).json({
-                error: 'AI service error',
-                fallback: true,
-                status: aiRes.status
-            });
-        }
-
-        const data = await aiRes.json();
-
-        const reply = data && data.choices && data.choices[0] &&
-                      data.choices[0].message && data.choices[0].message.content
-                      ? String(data.choices[0].message.content).trim()
-                      : null;
-
-        if (!reply) {
-            return res.status(500).json({ error: 'Empty response', fallback: true });
-        }
-
-        return res.status(200).json({
-            reply: reply,
-            remaining: rateCheck.remaining
-        });
-
-    } catch (err) {
-        console.error('Server error:', err && err.message);
-        return res.status(500).json({
-            error: 'Server error',
-            fallback: true,
-            detail: err && err.message
-        });
+        const past = (Array.isArray(history) ? history : []).slice(-6).filter(h => typeof h?.content === 'string')
+            .map(h => ({ role: h.role === 'user' ? 'user' : 'assistant', content: h.content.slice(0, 500) }));
+        const reply = await ask([{ role: 'system', content: `${RULES}\n\n${await knowledge(message)}` }, ...past, { role: 'user', content: message }]);
+        return reply ? res.status(200).json({ reply }) : res.status(503).json({ error: 'The assistant is not available right now.' });
+    } catch (error) {
+        console.error('Chat:', error.message);
+        return res.status(503).json({ error: 'The assistant is not available right now.' });
     }
 }
