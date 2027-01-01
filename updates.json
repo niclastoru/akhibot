@@ -1,5 +1,15 @@
 [
     {
+        "date": "2027-01-02",
+        "title": "Slash commands, search and your data",
+        "new": [
+            "Slash commands: the most important commands now also work with /.",
+            "Search: /google shows an answer with pictures you can swipe through, and the weather.",
+            "Quotes: hold a message, open Apps and choose Quote this message.",
+            "Delete your data: /deletemydata removes your levels, coins, statistics and more."
+        ]
+    },
+    {
         "date": "2026-12-31",
         "title": "Statistics, profiles and team access",
         "new": [
