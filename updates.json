@@ -1,11 +1,12 @@
 [
     {
         "date": "2027-01-02",
-        "title": "Last.fm",
+        "title": "Spotify and music stats",
         "new": [
-            "/fm shows what you are listening to, also from Spotify.",
+            "/spotify shows the song someone is playing right now.",
+            "/fm shows your last songs (ListenBrainz).",
             "/fmtop shows your top artists, songs and albums.",
-            "Connect your account with /fmset."
+            "Connect your free ListenBrainz account with /fmset."
         ]
     },
     {
