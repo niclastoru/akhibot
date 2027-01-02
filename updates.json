@@ -1,6 +1,16 @@
 [
     {
         "date": "2027-01-02",
+        "title": "Spotify and music stats",
+        "new": [
+            "/spotify shows the song someone is playing right now.",
+            "/fm shows your last songs (ListenBrainz).",
+            "/fmtop shows your top artists, songs and albums.",
+            "Connect your free ListenBrainz account with /fmset."
+        ]
+    },
+    {
+        "date": "2027-01-02",
         "title": "Slash commands, search and your data",
         "new": [
             "Slash commands: the most important commands now also work with /.",
