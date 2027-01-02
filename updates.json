@@ -1,6 +1,16 @@
 [
     {
         "date": "2027-01-02",
+        "title": "Akhi can talk",
+        "new": [
+            "/tts reads your text out loud, as an audio file or in your voice channel. Four voices, German and English.",
+            "/tweet turns your text into a post.",
+            "/wanted makes a wanted poster of your friends.",
+            "/text writes in nine funny styles."
+        ]
+    },
+    {
+        "date": "2027-01-02",
         "title": "Spotify and music stats",
         "new": [
             "/spotify shows the song someone is playing right now.",
@@ -45,8 +55,12 @@
             "The command list comes straight from the bot and is always up to date.",
             "The status page shows live if Akhi is online."
         ],
-        "better": ["New design for all pages, also on phones and tablets."],
-        "fixed": ["The login is safer."]
+        "better": [
+            "New design for all pages, also on phones and tablets."
+        ],
+        "fixed": [
+            "The login is safer."
+        ]
     },
     {
         "date": "2026-12-31",
@@ -66,7 +80,9 @@
             "Profile cards, quote pictures and friend matching.",
             "Economy with bank, shop, fishing, hunting and stealing."
         ],
-        "better": ["Anti-Raid now also stops spam, mass pings and new accounts."]
+        "better": [
+            "Anti-Raid now also stops spam, mass pings and new accounts."
+        ]
     },
     {
         "date": "2026-12-29",
@@ -76,7 +92,11 @@
             "Radio, charts and lyrics.",
             "Profile cards for TikTok, Snapchat and Roblox."
         ],
-        "better": ["Anti-Nuke has its own limit and punishment for every protection."],
-        "fixed": ["Very short giveaways work again."]
+        "better": [
+            "Anti-Nuke has its own limit and punishment for every protection."
+        ],
+        "fixed": [
+            "Very short giveaways work again."
+        ]
     }
 ]
