@@ -1,6 +1,15 @@
 [
     {
         "date": "2027-01-02",
+        "title": "Last.fm",
+        "new": [
+            "/fm shows what you are listening to, also from Spotify.",
+            "/fmtop shows your top artists, songs and albums.",
+            "Connect your account with /fmset."
+        ]
+    },
+    {
+        "date": "2027-01-02",
         "title": "Slash commands, search and your data",
         "new": [
             "Slash commands: the most important commands now also work with /.",
